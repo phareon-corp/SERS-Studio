@@ -177,7 +177,8 @@ class Analise:
                                          est.get("alfa", 0.05), est.get("confianca", 0.95), est.get("poder", 0.8))
             if len(linhas) >= 3 and len(est["descritores"]) >= 2:
                 pc = ES.pca(linhas, est["descritores"])
-                pc["nomes"] = [l["nome"] for l in linhas]
+                if pc is not None:
+                    pc["nomes"] = [l["nome"] for l in linhas]
             info["grupos_n_menor_3"] = [g for g in grupos if g["n"] < 3]
         tempos["estatistica"] = time.perf_counter() - t
         avanca()

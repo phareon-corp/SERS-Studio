@@ -70,7 +70,7 @@ def pico_emissao(x, y, laser_nm=None, sg=(41, 2), faixa=(200.0, 3790.0)):
 
 
 # ====================================================================== série diluída
-_UNID = {"m": 1e-3, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "n": 1e-9, "p": 1e-12}
+_DIV = {"m": 1e3, "u": 1e6, "µ": 1e6, "μ": 1e6, "n": 1e9, "p": 1e12}
 
 
 def interpretar_serie(nome: str) -> dict:
@@ -86,7 +86,7 @@ def interpretar_serie(nome: str) -> dict:
         d["conc_M"] = float(m.group(1).replace(",", ".")) * 10 ** int(m.group(2))
     else:
         m = re.search(r"(\d+(?:[.,]\d+)?)\s*([munpµμ])M", nome)
-        d["conc_M"] = float(m.group(1).replace(",", ".")) * _UNID[m.group(2)] if m else None
+        d["conc_M"] = float(m.group(1).replace(",", ".")) / _DIV[m.group(2)] if m else None
     m = re.search(r"_(\d+)$", nome)
     d["rep"] = int(m.group(1)) if m else 1
     return d

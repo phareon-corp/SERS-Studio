@@ -399,7 +399,7 @@ def sha256_arquivo(origem: str) -> str:
 
 
 # ====================================================================== molde de nome
-_UNIDADE_CONC = {"": 1.0, "m": 1e-3, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "n": 1e-9, "p": 1e-12}
+_DIVISOR_CONC = {"": 1.0, "m": 1e3, "u": 1e6, "µ": 1e6, "μ": 1e6, "n": 1e9, "p": 1e12}   # dividir é exato: 10/1e6 = 1e-5
 _TIPOS = {
     "str": r"[^_\-]+",
     "texto": r".+?",
@@ -489,7 +489,7 @@ class Molde:
                 d[campo] = float(v.replace(",", "."))
             elif tipo == "conc":
                 mm = re.match(r"^(.*?)([munpµμ]?)$", v)
-                d[campo] = float(mm.group(1).replace(",", ".")) * _UNIDADE_CONC[mm.group(2)]
+                d[campo] = float(mm.group(1).replace(",", ".")) / _DIVISOR_CONC[mm.group(2)]
             else:
                 d[campo] = v
         return d

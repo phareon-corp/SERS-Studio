@@ -57,6 +57,8 @@ DARK: dict[str, str] = {
     "prov-ajustado": "#B48CF0",
     "prov-padrao": "#A8A39A",
     "prov-esquematico": "#FF6B3D",
+    # Categórica dos grupos do Analisador (validada: dataviz validate_palette, fundo #08080B).
+    "cat-1": "#3987e5", "cat-2": "#C98208", "cat-3": "#9A6CE0", "cat-4": "#2F9A5E", "cat-5": "#E2501F",
     # Semáforo do controle de qualidade.
     "qc-ok": "#4CAF7A",
     "qc-aviso": "#FFAA1C",
@@ -99,6 +101,8 @@ LIGHT: dict[str, str] = {
     "prov-ajustado": "#7B4FB8",
     "prov-padrao": "#4A463D",
     "prov-esquematico": "#B8300B",
+    # validada no fundo #EFECE4 (aviso CVD 7,5 no par verde/laranja: compensado por marcador e legenda)
+    "cat-1": "#2a78d6", "cat-2": "#A86400", "cat-3": "#7B4FB8", "cat-4": "#1E7A4C", "cat-5": "#B8300B",
     "qc-ok": "#1E7A4C",
     "qc-aviso": "#A86400",
     "qc-falha": "#B8300B",

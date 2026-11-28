@@ -163,6 +163,8 @@ def pca(linhas: list[dict], descritores: list[str], n_comp=2):
     X = np.array([[l[k] for k in descritores] for l in linhas], float)
     ok = np.all(np.isfinite(X), axis=1)
     Xo = X[ok]
+    if len(Xo) < 3:
+        return None
     mu, sd = Xo.mean(0), Xo.std(0, ddof=1)
     sd[sd == 0] = 1.0
     Z = (Xo - mu) / sd
