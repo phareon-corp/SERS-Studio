@@ -37,7 +37,10 @@ class TelaCalibracao(Tela):
         self.form = Formulario([
             P("metal", "metal", "Ag", opcoes=["Ag", "Au"]), P("raio", "raio da partícula", 15.0, 1, 100, unidade="nm"),
             P("n_meio", "índice em volta", 1.5, 1, 2.5, 0.05), P("laser", "laser", 532.0, 400, 1100, unidade="nm",
-                                                                   dica="Ressalva: 532 é inferido; teste 514,5."),
+                                                                   dica="Ressalva: 532 é inferido; teste 514,5.",
+                                                                   significado="Comprimento de onda de excitação.",
+                                                                   procedencia="estimado",
+                                                                   fonte="inferido da emissão da R6G (relatório, seção 4)"),
             P("q0", "rendimento quântico do corante", 0.95, 0.01, 1, 0.01),
             P("camadas_min", "camadas (mín.)", 30.0, 0.1, 1e4), P("camadas_max", "camadas (máx.)", 300.0, 0.1, 1e4),
             P("sigma_ln", "incerteza do ganho (σ log)", 0.45, 0.05, 2, 0.05), P("n", "amostras", 6000, 500, 100000)])

@@ -3,7 +3,6 @@ redesenho por tema, execução em segundo plano, tabela de valores e caixa de re
 from __future__ import annotations
 
 import traceback
-from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -12,9 +11,11 @@ from matplotlib.figure import Figure
 from PySide6.QtCore import QObject, QThread, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QPlainTextEdit, QProgressBar, QPushButton,
-                               QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout,
-                               QWidget)
+                               QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QTextBrowser,
+                               QVBoxLayout, QWidget)
 
+from ..nucleo.metodo import metodo_html
+from ..nucleo.parametros import Parametro, Procedencia
 from ..viz import estilo
 from . import theme
 
@@ -22,19 +23,110 @@ PASTA_SAIDA = Path.home() / "Documentos" / "Phareon" / "Pesquisa-SERS" / "simula
 
 
 # ------------------------------------------------------------------ parâmetros
-@dataclass
-class P:
-    chave: str
-    rotulo: str
-    padrao: object
-    minimo: float | None = None
-    maximo: float | None = None
-    passo: float | None = None
-    opcoes: list | None = None
-    unidade: str = ""
-    log: bool = False
-    dica: str = ""
-    decimais: int = 3
+class P(Parametro):
+    """Parâmetro de formulário = ficha do núcleo (``nucleo.parametros.Parametro``).
+
+    Mesma ordem posicional de antes (chave, rótulo, padrão, mín., máx., passo, opções,
+    unidade, log, dica, decimais); significado, efeito, procedência, fonte e incerteza são
+    opcionais."""
+
+
+# ------------------------------------------------------------------ procedência e ajuda
+class Selo(QLabel):
+    """Selo colorido de procedência (letra + cor; a explicação no tooltip)."""
+
+    def __init__(self, procedencia=Procedencia.PADRAO, nota="", parent=None, texto_longo=False):
+        super().__init__(parent)
+        self.setProperty("role", "selo")
+        self.setFixedHeight(18)
+        self.setMinimumWidth(18)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self.definir(procedencia, nota, texto_longo)
+
+    def definir(self, procedencia, nota="", texto_longo=False):
+        p = Procedencia.de(procedencia)
+        self.procedencia = p
+        self.setText(p.rotulo if texto_longo else p.letra)
+        self.setProperty("prov", p.value)
+        self.setToolTip(f"{p.rotulo}: {p.explicacao}" + (f"\n{nota}" if nota else ""))
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        theme.restyle(self)
+
+
+def legenda_selos() -> QWidget:
+    """Faixa com os seis selos e o nome de cada um."""
+    w = QWidget()
+    h = QHBoxLayout(w)
+    h.setContentsMargins(0, 0, 0, 0)
+    h.setSpacing(theme.space("3"))
+    for p in Procedencia:
+        h.addWidget(Selo(p))
+        lb = QLabel(p.rotulo)
+        lb.setProperty("role", "hint")
+        h.addWidget(lb)
+    h.addStretch(1)
+    return w
+
+
+class BotaoAjuda(QPushButton):
+    """Botão "?" que abre a ficha do parâmetro num balão; o mesmo texto vai no tooltip."""
+
+    def __init__(self, ficha: Parametro | str, parent=None):
+        super().__init__("?", parent)
+        self.setProperty("variant", "ajuda")
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.texto = ficha.ajuda() if isinstance(ficha, Parametro) else str(ficha)
+        self.titulo = ficha.rotulo if isinstance(ficha, Parametro) else "Ajuda"
+        self.setToolTip(self.texto)
+        self.clicked.connect(self.abrir)
+
+    def abrir(self):
+        from PySide6.QtWidgets import QMessageBox
+        m = QMessageBox(self)
+        m.setWindowTitle(self.titulo)
+        m.setText(self.texto)
+        m.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        m.open()
+
+
+class PainelMetodo(QFrame):
+    """"Como foi calculado": equação (Unicode), passos, hipóteses, validade e referências.
+
+    Rolável e recolhível. ``mostrar(dict)`` aceita as chaves ``titulo``, ``equacao``,
+    ``passos``, ``hipoteses``, ``validade``, ``referencias`` e ``parametros`` (lista de
+    Parametro, que aparece com selo e valor)."""
+
+    def __init__(self, parent=None, titulo="Como foi calculado", altura=220):
+        super().__init__(parent)
+        self.setProperty("role", "painel-metodo")
+        v = QVBoxLayout(self)
+        v.setContentsMargins(theme.space("6"), theme.space("4"), theme.space("6"), theme.space("4"))
+        v.setSpacing(theme.space("2"))
+        topo = QHBoxLayout()
+        self.bt = QPushButton("▾ " + titulo)
+        self.bt.setProperty("variant", "ghost")
+        self.bt.setCheckable(True)
+        self.bt.setChecked(True)
+        self.bt.toggled.connect(self._alternar)
+        self._titulo = titulo
+        topo.addWidget(self.bt)
+        topo.addStretch(1)
+        v.addLayout(topo)
+        self.texto = QTextBrowser()
+        self.texto.setOpenExternalLinks(False)
+        self.texto.setFrameShape(QFrame.Shape.NoFrame)
+        self.texto.setMinimumHeight(80)
+        self.texto.setMaximumHeight(altura)
+        v.addWidget(self.texto)
+        self.conteudo = {}
+
+    def _alternar(self, aberto):
+        self.texto.setVisible(aberto)
+        self.bt.setText(("▾ " if aberto else "▸ ") + self._titulo)
+
+    def mostrar(self, d: dict):
+        self.conteudo = dict(d or {})
+        self.texto.setHtml(metodo_html(self.conteudo, theme.color("ink-dim")))
 
 
 class Formulario(QWidget):
@@ -44,6 +136,7 @@ class Formulario(QWidget):
         super().__init__(parent)
         self.especs = {e.chave: e for e in especs}
         self.campos = {}
+        self.selos = {}
         lay = QFormLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setVerticalSpacing(theme.space("4"))
@@ -55,10 +148,19 @@ class Formulario(QWidget):
             rot.setProperty("role", "dim")
             rot.setWordWrap(True)
             rot.setFixedWidth(138)
-            if e.dica:
-                rot.setToolTip(e.dica)
-                w.setToolTip(e.dica)
-            lay.addRow(rot, w)
+            ajuda = e.ajuda() if isinstance(e, Parametro) else e.dica
+            rot.setToolTip(ajuda)
+            w.setToolTip(ajuda)
+            linha = QWidget()
+            hl = QHBoxLayout(linha)
+            hl.setContentsMargins(0, 0, 0, 0)
+            hl.setSpacing(theme.space("2"))
+            hl.addWidget(w, 1)
+            selo = Selo(getattr(e, "procedencia", Procedencia.PADRAO), getattr(e, "fonte", ""))
+            self.selos[e.chave] = selo
+            hl.addWidget(selo, 0, Qt.AlignmentFlag.AlignVCenter)
+            hl.addWidget(BotaoAjuda(e), 0, Qt.AlignmentFlag.AlignVCenter)
+            lay.addRow(rot, linha)
 
     def _campo(self, e: P):
         if e.opcoes is not None:

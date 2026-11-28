@@ -50,6 +50,17 @@ DARK: dict[str, str] = {
     "field-pos": "#FF4A1C",                     # polo quente (positivo)
     "al": "#6F6B63",                            # alumínio, nas camadas
     "nfill": "rgba(255, 74, 28, 87)",           # silício tipo n
+    # Selos de procedência (ADR-002 do SERS-Studio): letra + cor, nunca só cor.
+    "prov-medido": "#4CAF7A",
+    "prov-literatura": "#3987e5",
+    "prov-estimado": "#FFAA1C",
+    "prov-ajustado": "#B48CF0",
+    "prov-padrao": "#A8A39A",
+    "prov-esquematico": "#FF6B3D",
+    # Semáforo do controle de qualidade.
+    "qc-ok": "#4CAF7A",
+    "qc-aviso": "#FFAA1C",
+    "qc-falha": "#FF4A1C",
     # O herói da tela inicial é escuro nos dois temas (é assim no design).
     "hero-bg": "#08080B",
     "hero-ink": "#F4F1E9",
@@ -82,6 +93,15 @@ LIGHT: dict[str, str] = {
     "field-pos": "#FF4A1C",
     "al": "#A39F95",
     "nfill": "rgba(255, 74, 28, 77)",           # .30
+    "prov-medido": "#1E7A4C",
+    "prov-literatura": "#2a78d6",
+    "prov-estimado": "#A86400",
+    "prov-ajustado": "#7B4FB8",
+    "prov-padrao": "#4A463D",
+    "prov-esquematico": "#B8300B",
+    "qc-ok": "#1E7A4C",
+    "qc-aviso": "#A86400",
+    "qc-falha": "#B8300B",
     # Iguais aos do tema escuro: o herói não muda com o tema.
     "hero-bg": "#08080B",
     "hero-ink": "#F4F1E9",

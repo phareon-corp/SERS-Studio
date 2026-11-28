@@ -467,4 +467,39 @@ QGroupBox::title {{
     font-family: "{mono}";
     font-size: {fs['tiny']}px;
 }}
+
+/* ── Selos de procedência e semáforo de QC (ADR-002) ─────────────── */
+QLabel[role="selo"] {{
+    font-family: "{mono}";
+    font-size: {fs['micro']}px;
+    font-weight: {tokens.FONT_WEIGHTS['semibold']};
+    border-radius: {r['xs']}px;
+    padding: 0px 4px;
+    border: {d['border']}px solid {c['line-strong']};
+}}
+QLabel[role="selo"][prov="medido"] {{ color: {c['prov-medido']}; border-color: {c['prov-medido']}; }}
+QLabel[role="selo"][prov="literatura"] {{ color: {c['prov-literatura']}; border-color: {c['prov-literatura']}; }}
+QLabel[role="selo"][prov="estimado"] {{ color: {c['prov-estimado']}; border-color: {c['prov-estimado']}; }}
+QLabel[role="selo"][prov="ajustado"] {{ color: {c['prov-ajustado']}; border-color: {c['prov-ajustado']}; }}
+QLabel[role="selo"][prov="padrao_do_programa"] {{ color: {c['prov-padrao']}; border-color: {c['prov-padrao']}; }}
+QLabel[role="selo"][prov="esquematico"] {{ color: {c['prov-esquematico']}; border-color: {c['prov-esquematico']}; }}
+QLabel[role="semaforo"][estado="ok"] {{ color: {c['qc-ok']}; }}
+QLabel[role="semaforo"][estado="aviso"] {{ color: {c['qc-aviso']}; }}
+QLabel[role="semaforo"][estado="falha"] {{ color: {c['qc-falha']}; }}
+QPushButton[variant="ajuda"] {{
+    min-width: 18px; max-width: 18px; min-height: 18px; max-height: 18px;
+    padding: 0px;
+    border-radius: 9px;
+    font-family: "{mono}";
+    font-size: {fs['micro']}px;
+    color: {c['ink-dim']};
+    border: {d['border']}px solid {c['line-strong']};
+    background: transparent;
+}}
+QPushButton[variant="ajuda"]:hover {{ color: {c['ink']}; border-color: {c['ink']}; }}
+QFrame[role="painel-metodo"] {{
+    border: {d['border']}px solid {c['line']};
+    border-radius: {r['md']}px;
+    background: {c['code-bg']};
+}}
 """
