@@ -164,8 +164,12 @@ def qc(fig, res):
     o = np.argsort([x.snr for x in q])
     cols = [cor_e[q[i].estado] for i in o]
     bars = ax.barh(np.arange(len(q)), [q[i].snr for i in o], color=cols, height=0.7)
-    ax.set_yticks(np.arange(len(q)))
-    ax.set_yticklabels([q[i].nome.replace("TGZ-", "") for i in o], fontsize=5)
+    if len(q) <= 24:
+        ax.set_yticks(np.arange(len(q)))
+        ax.set_yticklabels([q[i].nome.replace("TGZ-", "") for i in o], fontsize=6)
+    else:
+        ax.set_yticks([])
+        ax.set_ylabel("espectros (ordenados pela SNR; nomes na tabela)")
     cfg = res.receita.get("qc") or {}
     ax.axvline(cfg.get("snr_min", 10), color=c["ink-faint"], lw=0.8, ls="--")
     ax.set_xlabel(f"SNR na banda {cfg.get('snr_banda', 750):g} cm⁻¹")

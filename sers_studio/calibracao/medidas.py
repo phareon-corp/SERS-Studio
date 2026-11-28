@@ -43,8 +43,13 @@ class Conjunto:
         origem = origem or (locais_padrao()[0] if locais_padrao() else None)
         if origem is None:
             raise FileNotFoundError("nenhum conjunto de espectros encontrado; indique a pasta ou o .zip")
-        esp = pr.ler_conjunto(origem)
-        meta = {n: pr.metadados_nome(n) for n in esp}
+        # leitura e metadados pelo núcleo do Analisador (mesmos valores; o molde do fwraman
+        # reproduz pr.metadados_nome — teste test_molde_fwraman_reproduz_metadados_nome)
+        from ..analise import importacao as IM
+        lote = IM.ler_lote(origem)
+        esp = {e.nome: (e.x, e.y) for e in lote.espectros}
+        molde = IM.Molde(IM.MOLDE_FWRAMAN)
+        meta = {n: molde.interpretar(n) or pr.metadados_nome(n) for n in esp}
         return cls(esp, str(origem), meta)
 
     def nomes(self, **filtro):

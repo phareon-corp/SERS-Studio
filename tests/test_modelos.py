@@ -121,7 +121,9 @@ class TestInterface(unittest.TestCase):
             j.ir(i)
             app.processEvents()
         j.alternar_tema()
-        self.assertEqual(len(j.telas), 10)
+        self.assertEqual(len(j.telas), 11)
+        from sers_studio.ui.tela_analisador import TelaAnalisador
+        self.assertIsInstance(j.telas[7], TelaAnalisador)
 
 
 if __name__ == "__main__":

@@ -9,9 +9,10 @@ from . import theme
 from .comum import PainelFigura
 from .telas_a import TelaCelula, TelaInicio, TelaMateriais, TelaSolvers
 from .telas_b import TelaDispositivos, TelaEspectrometro, TelaTempo
+from .tela_analisador import TelaAnalisador
 from .telas_c import TelaCalibracao, TelaEstatistica, TelaValidacao
 
-NAV = ["Início", "Materiais", "Célula", "Solvers", "Dispositivos", "Tempo", "Espectrômetro", "Calibração",
+NAV = ["Início", "Materiais", "Célula", "Solvers", "Dispositivos", "Tempo", "Espectrômetro", "Analisador", "Calibração",
        "Estatística", "Validação"]
 
 
@@ -65,7 +66,7 @@ class Janela(QMainWindow):
         v.addWidget(nav)
         self.pilha = QStackedWidget()
         self.telas = [TelaInicio(self), TelaMateriais(self), TelaCelula(self), TelaSolvers(self), TelaDispositivos(self),
-                      TelaTempo(self), TelaEspectrometro(self), TelaCalibracao(self), TelaEstatistica(self),
+                      TelaTempo(self), TelaEspectrometro(self), TelaAnalisador(self), TelaCalibracao(self), TelaEstatistica(self),
                       TelaValidacao(self)]
         for t in self.telas:
             self.pilha.addWidget(t)

@@ -53,18 +53,21 @@ class Selo(QLabel):
         theme.restyle(self)
 
 
-def legenda_selos() -> QWidget:
-    """Faixa com os seis selos e o nome de cada um."""
+def legenda_selos(por_linha=3) -> QWidget:
+    """Os seis selos com o nome de cada um (em grade, para caber na barra lateral)."""
+    from PySide6.QtWidgets import QGridLayout
     w = QWidget()
-    h = QHBoxLayout(w)
-    h.setContentsMargins(0, 0, 0, 0)
-    h.setSpacing(theme.space("3"))
-    for p in Procedencia:
-        h.addWidget(Selo(p))
+    g = QGridLayout(w)
+    g.setContentsMargins(0, 0, 0, 0)
+    g.setHorizontalSpacing(theme.space("3"))
+    g.setVerticalSpacing(theme.space("2"))
+    for i, p in enumerate(Procedencia):
+        r, c = divmod(i, por_linha)
+        g.addWidget(Selo(p), r, 2 * c)
         lb = QLabel(p.rotulo)
         lb.setProperty("role", "hint")
-        h.addWidget(lb)
-    h.addStretch(1)
+        g.addWidget(lb, r, 2 * c + 1)
+    g.setColumnStretch(2 * por_linha, 1)
     return w
 
 
