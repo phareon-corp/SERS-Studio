@@ -1,0 +1,59 @@
+# Repórter SERS genérico (nanotags): 4-MBA por padrão; troque o molde para DTNB, MGITC ou 4-MPy.
+nome: sers_reporter
+versao: 1
+descricao: >
+  Espectros de nanotags/substratos com repórter não fluorescente. Linha de base arPLS,
+  descritores das bandas principais, ajuste lorentziano do molde e detecção por filtro casado.
+molde_nome: "{amostra}[-{conc_M:conc}M]_{replica:int}"
+semente: 0
+lote:
+  laser_nm: {valor: 785.0, procedencia: estimado, nota: "laser típico de nanotags; confirmar"}
+  analito: {valor: 4-MBA, procedencia: estimado, nota: "trocar conforme o repórter"}
+qc: {offset_limite: -15.0, snr_banda: 1077.0, snr_meia_janela: 40.0, snr_min: 5.0}
+ramos:
+  bruto:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+  sers:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+    - {tipo: corte, x_min: 300.0, x_max: 1800.0}
+    - {tipo: savgol, janela: 7, ordem: 2}
+    - {tipo: linha_base, metodo: arpls, lam: 100000.0, niter: 50, alerta_pct: 80.0}
+descritores:
+  - {nome: H1077, tipo: altura, ramo: sers, posicao: 1077, rotulo: "altura em 1077", unidade: contagens,
+     significado: "Banda de respiração do anel + C–S do 4-MBA."}
+  - {nome: H1588, tipo: altura, ramo: sers, posicao: 1588, rotulo: "altura em 1588", unidade: contagens,
+     significado: "Banda ν8a do anel aromático."}
+  - {nome: A1077, tipo: area, ramo: sers, janela: [1050, 1105], rotulo: "área 1050–1105", unidade: "contagens·cm⁻¹",
+     significado: "Área da banda principal (menos sensível ao ruído que a altura)."}
+  - {nome: r1588_1077, tipo: razao, num: H1588, den: H1077, rotulo: "I(1588)/I(1077)",
+     significado: "Sensível a pH/orientação (protonação do COOH)."}
+  - {nome: fwhm1077, tipo: fwhm, ramo: sers, janela: [1040, 1115], rotulo: "FWHM 1077", unidade: "cm⁻¹",
+     significado: "Largura empírica: cresce com desordem/heterogeneidade de sítios."}
+  - {nome: fundo, tipo: area_linha_base, ramo: sers, janela: [400, 1800], rotulo: "área do fundo",
+     unidade: "contagens·cm⁻¹", significado: "Fundo removido (luminescência do metal/substrato) guardado como dado."}
+estatistica:
+  fatores: [amostra]
+  descritores: [H1077, A1077, r1588_1077, fwhm1077]
+  contrastes: [{fator: amostra}]
+  correcao: holm
+  alfa: 0.05
+ajustes:
+  - nome: reporter_bandas
+    rotulo: "Bandas do repórter"
+    ramo: sers
+    molde: 4-MBA
+    janela: [1000, 1700]
+deteccao:
+  - nome: reporter
+    ramo: sers
+    molde: 4-MBA
+    grade: [1000.0, 1700.0, 0.5]
+    mascara: 0.02
+    deslocamentos: {de: 25.0, ate: 120.0, passo: 3.0}
+    banda_fluorescencia: 1077.0
+    fluor_min: 0.0
+    limiar_p: 0.02
+notas: >
+  Para DTNB use banda 1333; MGITC 1616 (ressonante em 633); 4-MPy 1096.

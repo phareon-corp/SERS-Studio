@@ -1,0 +1,11 @@
+nome: 4-MPy
+descricao: "4-mercaptopiridina"
+procedencia: literatura
+fonte: "Hu et al., J. Raman Spectrosc. 38 (2007) 1244; biblioteca do SERS-Studio"
+forma: lorentz
+ordem_base: 1
+bandas:
+  - {nome: "1004", centro: 1004, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1096", centro: 1096, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1580", centro: 1580, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1610", centro: 1610, folga: 8, w0: 15, w_min: 4, w_max: 60}

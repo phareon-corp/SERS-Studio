@@ -1,0 +1,38 @@
+# Carbono amorfo/desordenado (ex.: corante carbonizado pelo laser): bandas D e G.
+nome: carbono_amorfo
+versao: 1
+descricao: >
+  Bandas D (~1350–1380) e G (~1580–1600) do carbono desordenado, ajustadas como duas
+  lorentzianas + reta sobre o sinal sem a fluorescência (ALS rígido). Relata posições,
+  larguras e I_D/I_G em altura e em área.
+molde_nome: "{nome:texto}"
+semente: 0
+qc: {offset_limite: -15.0, snr_banda: 1580.0, snr_meia_janela: 120.0}
+ramos:
+  bruto:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+  carbono:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+    - {tipo: linha_base, metodo: als, lam: 1000000.0, p: 0.01, niter: 15, regiao_min: 850.0, regiao_max: 2100.0,
+       alerta_pct: 1.0e9}
+descritores:
+  - {nome: I1360, tipo: altura, ramo: carbono, posicao: 1360, rotulo: "altura em 1360 (D)", unidade: contagens,
+     significado: "Altura na banda D (modo de respiração de anéis ativado por desordem)."}
+  - {nome: I1590, tipo: altura, ramo: carbono, posicao: 1590, rotulo: "altura em 1590 (G)", unidade: contagens,
+     significado: "Altura na banda G (estiramento C=C sp²)."}
+  - {nome: ID_IG_empirica, tipo: razao, num: I1360, den: I1590, rotulo: "I(1360)/I(1590)",
+     significado: "Razão sem modelo; o ajuste D+G dá a razão por banda."}
+  - {nome: fundo, tipo: media, ramo: bruto, janela: [1800, 2100], rotulo: "fundo 1800–2100", unidade: contagens,
+     significado: "Nível do fundo de fluorescência perto das bandas."}
+ajustes:
+  - nome: carbono_DG
+    rotulo: "Carbono D + G (lorentzianas)"
+    ramo: carbono
+    molde: carbono_DG
+    janela: [1000, 1900]
+    amplitudes_nao_negativas: false
+notas: >
+  Para a banda G assimétrica troque a forma da banda G por bwf no molde (q ~ -5 a -20).
+  I_D/I_G(área) ≈ 3 com D ~3× mais larga que G indica carbono amorfo (estágio 2 de Ferrari & Robertson).

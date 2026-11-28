@@ -1,0 +1,24 @@
+# Molde da rodamina 6G medido neste projeto: ajuste de seis lorentzianas de largura comum em
+# TGZ-10AG-12h-Rod_1 (relatório, seção 5). Usado como filtro casado e como molde de ajuste.
+nome: R6G
+descricao: "Rodamina 6G (SERRS em 532 nm), 6 lorentzianas de largura comum"
+procedencia: medido
+fonte: "Analise_Raman_TGZ, seção 5; calibracao/medidas.py (POS_R6G, AMP_R6G, LARG_R6G)"
+forma: lorentz
+largura_compartilhada: true
+w_comp0: 18.0
+w_comp_lim: [8.0, 40.0]
+ordem_base: 1
+centro_base: 1400
+# amplitudes relativas do filtro casado (altura / maior altura) e FWHM comum
+filtro_fwhm: 33.747
+bandas:
+  - {nome: "1185", centro: 1185, folga: 10, a0: 1.0, rel: 0.528257, pos_medida: 1185.769}
+  - {nome: "1311", centro: 1311, folga: 10, a0: 1.0, rel: 0.290011, pos_medida: 1317.452}
+  - {nome: "1363", centro: 1363, folga: 10, a0: 1.0, rel: 1.000000, pos_medida: 1365.358}
+  - {nome: "1509", centro: 1509, folga: 10, a0: 1.0, rel: 0.746313, pos_medida: 1519.0}
+  - {nome: "1575", centro: 1575, folga: 10, a0: 1.0, rel: 0.641425, pos_medida: 1565.144}
+  - {nome: "1650", centro: 1650, folga: 10, a0: 1.0, rel: 0.349077, pos_medida: 1653.592}
+notas: >
+  1509 e 1575 aparecem puxadas (1519 e 1565) por sobreposição no limite de ±10 cm-1:
+  as posições de literatura são 1509/1575; o filtro casado usa as medidas.

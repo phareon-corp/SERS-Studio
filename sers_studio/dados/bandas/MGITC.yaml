@@ -1,0 +1,12 @@
+nome: MGITC
+descricao: "Isotiocianato de verde malaquita (ressonante em 633 nm)"
+procedencia: literatura
+fonte: "Qian et al., Nat. Biotechnol. 26 (2008) 83; biblioteca do SERS-Studio"
+forma: lorentz
+ordem_base: 1
+bandas:
+  - {nome: "1175", centro: 1175, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1295", centro: 1295, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1365", centro: 1365, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1590", centro: 1590, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1616", centro: 1616, folga: 8, w0: 15, w_min: 4, w_max: 60}

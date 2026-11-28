@@ -1,0 +1,11 @@
+nome: DTNB
+descricao: "DTNB / TNB ligado a ouro"
+procedencia: literatura
+fonte: "Grubisha et al., Anal. Chem. 75 (2003) 5936; biblioteca do SERS-Studio"
+forma: lorentz
+ordem_base: 1
+bandas:
+  - {nome: "1062", centro: 1062, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1149", centro: 1149, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1333 (NO2 sim.)", centro: 1333, folga: 8, w0: 18, w_min: 4, w_max: 60}
+  - {nome: "1556", centro: 1556, folga: 8, w0: 15, w_min: 4, w_max: 60}

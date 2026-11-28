@@ -1,0 +1,14 @@
+# Carbono amorfo/desordenado: bandas D (~1350-1380) e G (~1580-1600).
+nome: carbono_DG
+descricao: "Carbono amorfo: D e G (lorentzianas; troque G por BWF se assimétrica)"
+procedencia: literatura
+fonte: "Ferrari & Robertson, PRB 61 (2000) 14095; relatório Analise_Raman_TGZ, seção 5.3"
+forma: lorentz
+ordem_base: 1
+centro_base: 1400
+bandas:
+  - {nome: D, centro: 1360, folga: 200, w0: 150, w_min: 1, w_max: 1000, a0: 30}
+  - {nome: G, centro: 1590, folga: 200, w0: 80, w_min: 1, w_max: 1000, a0: 40}
+notas: >
+  I_D/I_G em altura e em área diferem muito quando D é bem mais larga que G (aqui ~3x).
+  Para a banda G assimétrica use forma bwf (parâmetro q; 1/q -> 0 recupera a lorentziana).

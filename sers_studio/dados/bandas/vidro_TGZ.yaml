@@ -1,0 +1,24 @@
+# Molde de bandas do vidro telurito TGZ (TeO2-GeO2-ZnO) — deconvolução ilustrativa do relatório.
+# Seis gaussianas; parâmetros iguais aos de raman_analysis.py (fit_glass): centro ± 30 cm-1,
+# sigma 15–110 cm-1 (FWHM 35,3–259,0), largura inicial sigma = 40 (FWHM 94,2), altura inicial
+# = 0,5 × sinal no centro, reta de base centrada em 650 cm-1 com inclinação em [-1, 1].
+nome: vidro_TGZ
+descricao: "Vidro TGZ: TeO4/TeO3 e Ge-O (6 gaussianas)"
+procedencia: medido
+fonte: "Analise_Raman_TGZ, seção 3.2 (fwraman, Ag 00 sem tratamento)"
+forma: gauss
+fator_a0: 0.5
+ordem_base: 1
+centro_base: 650
+b0_janela: [880, 1050]
+bandas:
+  - {nome: "350", centro: 350, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+  - {nome: "445", centro: 445, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+  - {nome: "495", centro: 495, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+  - {nome: "665", centro: 665, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+  - {nome: "745", centro: 745, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+  - {nome: "800", centro: 800, folga: 30, w0: 94.192, w_min: 35.322, w_max: 259.028}
+notas: >
+  Atribuições usuais em teluritos: ~445 Te-O-Te (pontes), ~665 TeO4 (bipirâmide), ~745-800
+  TeO3/TeO3+1 (terminais). Com bandas tão sobrepostas, leia as ÁREAS RELATIVAS, não alturas
+  e larguras individuais (|rho| alto). A banda de ~350 costuma parar no limite inferior (320).

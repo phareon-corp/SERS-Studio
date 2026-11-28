@@ -1,0 +1,118 @@
+# Receita que reproduz o relatório Analise_Raman_TGZ (lote fwraman).
+# Cada número tem a sua cadeia de pré-processamento ("ramo"), como no script raman_analysis.py.
+nome: vidro_TGZ_R6G
+versao: 1
+descricao: >
+  Vidro telurito TGZ com teores de Ag (00/05/10/50), com e sem tratamento térmico de 12 h,
+  com e sem rodamina 6G. Descritores do vidro, discrepantes por luminescência, estatística
+  entre grupos com Bonferroni, deconvolução gaussiana e detecção da R6G por filtro casado.
+molde_nome: "{vidro:alfa}-{ag:int}AG[-{tratamento:flag=12h}][-{rodamina:flag=Rod}][-{conc_M:conc}M]_{replica:int}"
+semente: 0
+lote:
+  laser_nm: {valor: 532.0, procedencia: estimado, nota: "laser 532 nm inferido da emissão da R6G; confirmar"}
+  analito: {valor: R6G, procedencia: medido, nota: "nomes dos arquivos (-Rod)"}
+  conc_analito: {valor: "1e-3 a 1e-4 (concentrado)", procedencia: estimado, nota: "relatório: multicamada"}
+qc:
+  offset_limite: -15.0
+  laser_min: -30.0
+  laser_max: 40.0
+  saturacao: 0.0
+  despike_limiar: 10.0
+  snr_banda: 750.0
+  snr_meia_janela: 60.0
+  snr_min: 5.0
+ramos:
+  # descritores do vidro: offset → despike → corte do filtro de borda → SG(9,2) → base = mediana 880–1050
+  vidro:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+    - {tipo: corte, x_min: 150.0}
+    - {tipo: savgol, janela: 9, ordem: 2}
+    - {tipo: linha_base, metodo: mediana_janela, ancoras: "880-1050", alerta_pct: 1.0e9}
+  # sinal sem suavizar (luminescência, deconvolução, emissão)
+  bruto:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+  # R6G: ALS só em 850–2100 cm-1 (a linha de base removida É a fluorescência)
+  r6g:
+    - {tipo: offset, limite: -15.0}
+    - {tipo: despike, limiar: 10.0, janela: 5}
+    - {tipo: linha_base, metodo: als, lam: 3000.0, p: 0.02, niter: 15, regiao_min: 850.0, regiao_max: 2100.0,
+       alerta_pct: 50.0}
+descritores:
+  - {nome: H445, tipo: altura, ramo: vidro, posicao: 445, rotulo: "altura em 445 cm⁻¹", unidade: contagens,
+     significado: "Banda de pontes Te-O-Te (rede de TeO4)."}
+  - {nome: H665, tipo: altura, ramo: vidro, posicao: 665, rotulo: "altura em 665 cm⁻¹", unidade: contagens,
+     significado: "Banda das bipirâmides TeO4."}
+  - {nome: H750, tipo: altura, ramo: vidro, posicao: 750, rotulo: "altura em 750 cm⁻¹", unidade: contagens,
+     significado: "Banda de unidades TeO3/TeO3+1 (terminais); usada como padrão interno."}
+  - {nome: r440_750, tipo: razao, num: H445, den: H750, rotulo: "I(445)/I(750)",
+     significado: "Proporção pontes/terminais; sobe quando a rede fica mais conectada."}
+  - {nome: r750_665, tipo: razao, num: H750, den: H665, rotulo: "I(750)/I(665)",
+     significado: "Proxy da razão TeO3/TeO4."}
+  - {nome: cent_low, tipo: centroide, ramo: vidro, janela: [330, 560], rotulo: "centroide 330–560", unidade: "cm⁻¹",
+     significado: "Posição média da banda baixa; desloca com mudança de ligação/massa reduzida (Ag50: +13 cm⁻¹)."}
+  - {nome: cent_high, tipo: centroide, ramo: vidro, janela: [600, 860], rotulo: "centroide 600–860", unidade: "cm⁻¹",
+     significado: "Posição média da banda alta (TeO4/TeO3)."}
+  - {nome: lum, tipo: media, ramo: bruto, janela: [1200, 3700], rotulo: "fundo 1200–3700", unidade: contagens,
+     significado: "Nível médio do fundo largo (luminescência) fora das bandas do vidro."}
+  - {nome: lum_rel, tipo: razao, num: lum, den: H750, den_min: 1.0, central: mediana, rotulo: "fundo / I(750)",
+     significado: "Luminescência relativa ao vidro; > 5 = espectro dominado por luminescência."}
+  - {nome: lum_centroide, tipo: centroide_nm, ramo: bruto, janela: [1200, 3700], rotulo: "centroide do fundo",
+     unidade: nm, significado: "Onde está a luminescência, em nm pelo laser declarado."}
+discrepantes:
+  - {descritor: lum_rel, maior_que: 5.0, filtro: {rodamina: false}, motivo: "luminescência dominante"}
+excluir:
+  - {nome: TGZ-00AG-12h-Rod_1, motivo: "carbono amorfo (bandas D/G): corante carbonizado; fora da média Ag00 da R6G"}
+estatistica:
+  fatores: [ag, tratamento]
+  filtro: {rodamina: false}
+  descritores: [H750, r440_750, r750_665, cent_low, cent_high, lum_rel]
+  contrastes:
+    - {fator: tratamento, referencia: false, por: ag}
+    - {fator: ag, referencia: 0, por: tratamento}
+  correcao: bonferroni
+  alfa: 0.05
+  confianca: 0.95
+  poder: 0.8
+ajustes:
+  - nome: vidro_deconv
+    rotulo: "Deconvolução do vidro (6 gaussianas)"
+    ramo: bruto
+    molde: vidro_TGZ
+    janela: [240, 1050]
+    base_lim: {b1: [-1.0, 1.0]}
+    filtro: {rodamina: false}
+    excluir_discrepantes: true
+  - nome: r6g_bandas
+    rotulo: "Bandas da R6G (6 lorentzianas, largura comum)"
+    ramo: r6g
+    molde: R6G
+    janela: [1120, 1720]
+    amplitudes_nao_negativas: false
+    filtro: {rodamina: true}
+deteccao:
+  - nome: R6G
+    ramo: r6g
+    molde: R6G
+    grade: [900.0, 2000.0, 0.5]
+    mascara: 0.02
+    deslocamentos: {de: 25.0, ate: 180.0, passo: 3.0}
+    banda_fluorescencia: 1363.0
+    fluor_min: 200.0
+    limiar_p: 0.02
+    filtro: {rodamina: true}
+    emissao: {ramo: bruto, sg: [41, 2], faixa: [200.0, 3790.0]}
+    ganho:
+      grupo: {ag: 10, tratamento: true}
+      referencia: {ag: 0}
+exportar_vidro: vidro_deconv
+ressalvas:
+  - "Sem Si 520,7 cm⁻¹ nas sessões: intensidades absolutas entre grupos não comparáveis; usar razões internas."
+  - "R6G concentrada (multicamada): o ganho na razão Raman/fluorescência é piso do EF por molécula."
+  - "1–2 réplicas por grupo com corante: incerteza da razão ~±40 % (log)."
+  - "00/05/10/50 = teor de AgNO₃ a confirmar; temperatura do tratamento desconhecida."
+  - "A referência Ag00 do ganho (0,67 %) inclui espectros 12 h sem corante detectável (fluorescência < 200); contra só os com fluorescência > 200 o ganho na razão é ~4×."
+notas: >
+  Reproduz raman_numbers.json: QC, descritores por grupo (média; lum_rel por mediana),
+  discrepantes, 60 contrastes de Welch com Bonferroni, R6G (amplitude, razão, ganhos).

@@ -1,0 +1,11 @@
+nome: 4-MBA
+descricao: "Ácido 4-mercaptobenzoico (repórter não ressonante)"
+procedencia: literatura
+fonte: "Michota & Bukowska, J. Raman Spectrosc. 34 (2003) 21; biblioteca do SERS-Studio"
+forma: lorentz
+largura_compartilhada: false
+ordem_base: 1
+bandas:
+  - {nome: "1077 (anel + C-S)", centro: 1077, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1180 (C-H no plano)", centro: 1180, folga: 8, w0: 15, w_min: 4, w_max: 60}
+  - {nome: "1588 (ν8a anel)", centro: 1588, folga: 8, w0: 15, w_min: 4, w_max: 60}
