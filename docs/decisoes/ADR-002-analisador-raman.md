@@ -78,7 +78,7 @@ reabrir, arquivos com hash diferente são apontados antes de reanalisar.
 **Nenhuma dependência obrigatória nova.** Sem pandas (o núcleo usa NumPy e `csv`); sem
 pyqtgraph (Matplotlib com eventos `pick` bastou para 41 espectros); PDF por
 `matplotlib.backends.backend_pdf.PdfPages`. Opcionais, com import protegido e mensagem
-amigável: `renishawWiRE` (.wdf) e `spe_loader`/leitor próprio (.spe).
+amigável: `renishawWiRE` (.wdf); o .spe tem leitor próprio (SPE 2.x/3.0, testado só com arquivo sintético).
 
 ### Padrões de calibração
 Si 520,7 cm⁻¹; poliestireno e ciclo-hexano pelos valores da ASTM E1840 como tabulados na
@@ -109,3 +109,35 @@ Registrados em `## Notas de reprodução` no fim deste arquivo à medida que apa
 - **LaTeX renderizado** no painel de método: Unicode é suficiente e não exige TeX instalado.
 
 ## Notas de reprodução
+
+1. **Cadeias diferentes por número** (ver Contexto). Resolvido pelos ramos; com eles QC,
+   descritores, discrepantes, 60 testes de Welch, deconvolução (25 espectros), R6G e carbono
+   reproduzem o `raman_numbers.json` — a maioria até a 4ª casa (tabela de aceitação no fim
+   do pacote).
+2. **Despike com MAD global.** O despike do relatório (k = 10, MAD do resíduo da mediana em todo
+   o espectro) troca 2–9 pontos de ruído de disparo por espectro sobre as bandas fortes do
+   vidro (ex.: 280,5 → 274,7 em 221 cm⁻¹). O efeito na altura local é < 2 %. **Mantido** na
+   etapa (padrão = o atual, como pedido), mas o **QC conta raios cósmicos com ruído local**
+   (segundas diferenças, janela de 31 pontos, fora da janela do laser): 3 em 41 espectros, em
+   vez de 29.
+3. **Ruído local por MAD do resíduo da mediana não serve**: dá zero em encostas (num trecho
+   monótono o ponto central é a mediana). Trocado por σ = 1,4826·mediana|Δ²y|/√6, também na
+   SNR do QC.
+4. **Mínimo local na deconvolução.** Com o chute do fundo pelo início da janela, 1 de 25
+   espectros caía noutro mínimo (banda 350 a 49 cm⁻¹ do relatório). O chute do relatório
+   (mediana em 880–1050) foi posto no molde (`b0_janela`); os 25 batem (centros < 0,05 cm⁻¹,
+   áreas < 1 %).
+5. **Ganho na razão 9,933 vs 9,927.** O script arredonda as razões (8,04; 5,30) antes da
+   média; o Analisador usa os valores completos. Diferença de 0,06 %.
+6. **Calibração (tela) × Analisador.** A tela Calibração usa o filtro casado na janela
+   1120–1720 sem grade (razão 8,38 % em Rod_1); o Analisador usa o do relatório (grade
+   900–2000, máscara 2 %): 8,04 %. A Calibração mantém os seus números; só a leitura e os
+   metadados passaram ao núcleo novo.
+7. **Concentração com prefixo**: `10 × 1e-6` = 9,999…e-6 em ponto flutuante; o leitor divide
+   (`10 / 1e6` = 1e-5 exato), para que o molde reproduza `metadados_nome`.
+8. **Desempenho**: lote de 41 espectros (pipeline + descritores + estatística + 39 ajustes +
+   detecção) em ~1,9 s; relatório PDF+HTML ~3,7 s. Matplotlib bastou; pyqtgraph não entrou.
+9. **Paleta dos grupos** (`cat-1…5` nos tokens) validada com o validador do skill de dataviz:
+   passa no tema escuro; no claro, o par verde/laranja fica em ΔE 7,5 (protan/deutan) —
+   legal porque cada grupo tem também marcador próprio e legenda.
+

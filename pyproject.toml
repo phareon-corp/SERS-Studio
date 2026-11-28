@@ -1,6 +1,6 @@
 [project]
 name = "sers-studio"
-version = "1.0.0"
+version = "1.1.0"
 description = "Simulador de substratos SERS (vidro, polímero, sol-gel) e nanotags: Mie, dímero exato, DDA, FDFD, FDTD, calibração com espectros medidos e estatística"
 requires-python = ">=3.10"
 license = "Apache-2.0"

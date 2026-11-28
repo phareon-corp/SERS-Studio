@@ -255,6 +255,30 @@ class TestImportacao(unittest.TestCase):
         np.testing.assert_allclose(e.x, [100, 150, 200])
         np.testing.assert_allclose(e.y, [3, 2, 1])
 
+    def test_spe_sintetico(self):
+        import struct
+        h = bytearray(4100)
+        struct.pack_into("<H", h, 42, 5)            # xdim
+        struct.pack_into("<h", h, 108, 3)           # uint16
+        struct.pack_into("<H", h, 656, 1)           # ydim
+        struct.pack_into("<i", h, 1446, 1)          # quadros
+        struct.pack_into("<f", h, 1992, 2.5)        # versão
+        h[3101] = 1                                 # ordem do polinômio
+        struct.pack_into("<6d", h, 3263, 100.0, 2.0, 0, 0, 0, 0)
+        dados = bytes(h) + np.array([10, 20, 30, 40, 50], "<u2").tobytes()
+        e = IM.ler_bytes(dados, "a.spe")[0]
+        np.testing.assert_allclose(e.x, [102, 104, 106, 108, 110])
+        np.testing.assert_allclose(e.y, [10, 20, 30, 40, 50])
+
+    def test_wdf_sem_biblioteca_da_mensagem_amigavel(self):
+        try:
+            import renishawWiRE  # noqa: F401
+            self.skipTest("renishawWiRE instalado")
+        except ImportError:
+            with self.assertRaises(IM.ErroImportacao) as c:
+                IM.ler_wdf("x.wdf", "x")
+            self.assertIn("pip install renishawWiRE", str(c.exception))
+
     def test_pasta_zip_lista(self):
         a = IM.ler_lote(LOTE)
         self.assertEqual(len(a.espectros), 41)

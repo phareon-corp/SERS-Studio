@@ -1,6 +1,6 @@
 # Validação dos motores — 2026-11-28
 
-27 de 27 casos dentro da tolerância. Gerado por `sers-studio --validar`.
+31 de 31 casos dentro da tolerância. Gerado por `sers-studio --validar`.
 
 | motor | caso | calculado | referência | situação |
 |---|---|---|---|---|
@@ -31,3 +31,7 @@
 | Estatística | CV Poisson composto, 100 tags, σ=0,5 (dossiê: 11,3%) | 11.331 | 11.3 | ok |
 | Reanálise | razão Raman/fluorescência de 10AG-12h-Rod_1 (relatório: 8,04%) | 8.3752 | 8.04 | ok |
 | Reanálise | fluorescência em 1363 de 10AG-12h-Rod_1 (relatório: 4892) | 4892 | 4892 | ok |
+| Analisador | offset mediano do detector (relatório: 766,2) | 766.22 | 766.22 | ok |
+| Analisador | discrepantes por luminescência = exatamente 00AG-12h_1 e 50AG-12h_3 (erros) | 0 | 0 | ok |
+| Analisador | p de Welch H750 12h − 0h | Ag50 (relatório: 5,2e-4; significativo com Bonferroni em 60) | 0.00051875 | 0.00052 | ok |
+| Analisador | amplitude R6G do filtro casado, 10AG-12h-Rod_1 (relatório: 393,5) | 393.51 | 393.5 | ok |

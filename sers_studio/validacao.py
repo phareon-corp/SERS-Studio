@@ -111,6 +111,24 @@ def rodar(rapido=False, gravar=True, progresso=None):
         L.append(_linha("Reanálise", "fluorescência em 1363 de 10AG-12h-Rod_1 (relatório: 4892)", t["fluorescencia"], 4892, 0.01))
     except FileNotFoundError:
         pass
+    # ---- Analisador (receita vidro_TGZ_R6G contra raman_numbers.json)
+    lote = next((c for c in (RAIZ / "tests" / "dados" / "fwraman", Path.home() / "Downloads" / "fwraman.zip")
+                 if c.exists()), None)
+    if lote is not None:
+        from .analise import analisador as AN, importacao as IM, receitas as RC
+        res = AN.Analise(RC.carregar("vidro_TGZ_R6G"), IM.ler_lote(lote)).rodar()
+        L.append(_linha("Analisador", "offset mediano do detector (relatório: 766,2)", res.qc_lote["offset_mediana"],
+                        766.22, tol_abs=0.5))
+        esperado = {"TGZ-00AG-12h_1", "TGZ-50AG-12h_3"}
+        L.append(_linha("Analisador", "discrepantes por luminescência = exatamente 00AG-12h_1 e 50AG-12h_3 (erros)",
+                        len(set(res.discrepantes) ^ esperado), 0, tol_abs=0))
+        p = {(t["descritor"], t["contraste"]): t for t in res.testes}
+        t = p[("H750", "12h − 0h | Ag50")]
+        L.append(_linha("Analisador", "p de Welch H750 12h − 0h | Ag50 (relatório: 5,2e-4; significativo com "
+                        "Bonferroni em 60)", t["p_welch"], 5.2e-4, 0.10,
+                        nota="" if t["significativo"] and res.testes_info["m"] == 60 else "Bonferroni não confere"))
+        L.append(_linha("Analisador", "amplitude R6G do filtro casado, 10AG-12h-Rod_1 (relatório: 393,5)",
+                        res.deteccao["R6G"]["TGZ-10AG-12h-Rod_1"]["amplitude"], 393.5, 0.03))
     if gravar:
         _gravar(L)
     return L
