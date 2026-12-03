@@ -44,9 +44,25 @@ entrando como incerteza.
 
 Física, validade e procedência: [docs/fisica.md](docs/fisica.md). Decisões: [docs/decisoes](docs/decisoes). Analisador: [docs/analisador.md](docs/analisador.md).
 
+## Dados medidos (não vêm no repositório)
+
+Os espectros Raman do lote `fwraman` e os números do relatório que servem de gabarito são dados
+de pesquisa e **não são distribuídos aqui**. O programa funciona sem eles: você abre o seu
+próprio lote no Analisador. Quem tem o lote o anexa localmente:
+
+    ~/Documentos/Phareon/Pesquisa-SERS/dados/
+        fwraman/          (ou fwraman.zip) — os .txt de duas colunas
+        medidas/          raman_numbers.json, raman_resumo_por_grupo.csv, ...
+
+(outra pasta: `SERS_STUDIO_DADOS=/caminho`). Com o lote anexado, o Analisador o abre sozinho,
+a matriz "Vidro TGZ" usa a deconvolução medida (sem ele, um molde ilustrativo) e os testes de
+aceitação e a validação incluem os casos do relatório.
+
 ## Testes
 
     python -m unittest discover -s tests -t .
+
+Sem os dados medidos anexados, os testes que dependem do lote são pulados (aparecem como *skipped*).
 
 ## Licença
 Apache-2.0. Constantes ópticas: refractiveindex.info (CC0); espectros de corantes:
