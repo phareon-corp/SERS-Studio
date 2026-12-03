@@ -1,6 +1,8 @@
 """Critérios de aceitação do Analisador Raman (pacote 1) contra o gabarito do relatório
-(sers_studio/dados/medidas: raman_numbers.json, raman_resumo_por_grupo.csv,
-raman_deconvolucao_vidro.csv, raman_rodamina.csv)."""
+(<dados>/medidas: raman_numbers.json, raman_resumo_por_grupo.csv, raman_deconvolucao_vidro.csv,
+raman_rodamina.csv) e o lote <dados>/fwraman. Esses dados NÃO vão no repositório: quem os tem
+anexa em ~/Documentos/Phareon/Pesquisa-SERS/dados (ou SERS_STUDIO_DADOS); sem eles, os testes
+que dependem do lote são pulados."""
 import csv
 import filecmp
 import json
@@ -22,14 +24,16 @@ from sers_studio.analise import projeto as PJ
 from sers_studio.analise import qc as QC
 from sers_studio.analise import receitas as RC
 from sers_studio.analise import relatorio as RL
+from sers_studio.calibracao import medidas as MD
 from sers_studio.espectros.processamento import metadados_nome
 from sers_studio.nucleo.parametros import Parametro, Procedencia
 
-AQUI = Path(__file__).resolve().parent
-LOTE = AQUI / "dados" / "fwraman"
-GAB = AQUI.parent / "sers_studio" / "dados" / "medidas"
-NUM = json.loads((GAB / "raman_numbers.json").read_text())
-ZIP_COMPLETO = Path.home() / "Downloads" / "fwraman.zip"
+LOTE = next((c for c in MD.locais_padrao() if c.is_dir()), None)
+GAB = MD.pasta_gabarito()
+NUM = json.loads((GAB / "raman_numbers.json").read_text()) if GAB else None
+ZIP_COMPLETO = next((c for c in MD.locais_padrao() if c.suffix == ".zip"), None)
+precisa_lote = unittest.skipUnless(LOTE, "lote fwraman não anexado (ver docstring)")
+precisa_gabarito = unittest.skipUnless(LOTE and GAB, "lote fwraman ou gabarito do relatório não anexados")
 
 _CACHE = {}
 
@@ -42,6 +46,7 @@ def resultado(receita="vidro_TGZ_R6G"):
 
 
 class TestQC(unittest.TestCase):
+    @precisa_lote
     def test_numeros_do_lote(self):
         L = resultado().qc_lote
         self.assertAlmostEqual(L["offset_mediana"], 766.2, delta=0.5)
@@ -54,6 +59,7 @@ class TestQC(unittest.TestCase):
         self.assertEqual(L["n_pontos"], 1024)
         self.assertTrue(L["eixo_comum"])
 
+    @precisa_lote
     def test_discrepantes_por_luminescencia(self):
         self.assertEqual(sorted(resultado().discrepantes), ["TGZ-00AG-12h_1", "TGZ-50AG-12h_3"])
 
@@ -74,6 +80,7 @@ class TestQC(unittest.TestCase):
         self.assertTrue(q.saturado)
 
 
+@precisa_gabarito
 class TestDescritores(unittest.TestCase):
     def test_resumo_por_grupo(self):
         res = resultado()
@@ -92,6 +99,7 @@ class TestDescritores(unittest.TestCase):
 
 
 class TestEstatistica(unittest.TestCase):
+    @precisa_gabarito
     def test_welch_bonferroni(self):
         res = resultado()
         self.assertEqual(res.testes_info["m"], 60)
@@ -118,10 +126,12 @@ class TestEstatistica(unittest.TestCase):
         self.assertGreater(g, 1)
         self.assertLess(ic[0], g)
 
+    @precisa_lote
     def test_aviso_n_menor_3(self):
         self.assertTrue(any("n < 3" in a for a in resultado().alertas))
 
 
+@precisa_gabarito
 class TestR6G(unittest.TestCase):
     def test_filtro_casado_e_razao(self):
         D = resultado().deteccao["R6G"]
@@ -156,6 +166,7 @@ class TestR6G(unittest.TestCase):
                 self.assertAlmostEqual(d["area"] / float(g["A" + k]), 1, delta=0.02, msg=f"{g['name']} {k}")
 
 
+@precisa_lote
 class TestCarbono(unittest.TestCase):
     def test_d_g(self):
         res = resultado("carbono_amorfo")
@@ -170,6 +181,7 @@ class TestCarbono(unittest.TestCase):
         self.assertAlmostEqual(D["centro_erro"], 2.21, delta=0.1)
 
 
+@precisa_lote
 class TestProjeto(unittest.TestCase):
     def test_reanalise_identica_e_diff(self):
         res = resultado()
@@ -207,6 +219,7 @@ class TestProjeto(unittest.TestCase):
 
 
 class TestImportacao(unittest.TestCase):
+    @precisa_lote
     def test_molde_fwraman_reproduz_metadados_nome(self):
         m = IM.Molde(IM.MOLDE_FWRAMAN)
         nomes = [p.stem for p in LOTE.glob("*.txt")] + ["TGZ-10AG-12h-Rod-1e-6M_3", "TGZ-00AG-Rod-1E-5M_2"]
@@ -279,6 +292,7 @@ class TestImportacao(unittest.TestCase):
                 IM.ler_wdf("x.wdf", "x")
             self.assertIn("pip install renishawWiRE", str(c.exception))
 
+    @precisa_lote
     def test_pasta_zip_lista(self):
         a = IM.ler_lote(LOTE)
         self.assertEqual(len(a.espectros), 41)
@@ -287,7 +301,7 @@ class TestImportacao(unittest.TestCase):
         self.assertEqual(len(b.espectros), 3)
         self.assertEqual(len(a.espectros[0].sha256), 64)
 
-    @unittest.skipUnless(ZIP_COMPLETO.exists(), "fwraman.zip completo não está em ~/Downloads")
+    @unittest.skipUnless(LOTE and ZIP_COMPLETO, "fwraman.zip completo não anexado")
     def test_zip_completo_igual_a_pasta(self):
         z = IM.ler_lote(ZIP_COMPLETO)
         p = IM.ler_lote(LOTE)
@@ -316,6 +330,7 @@ class TestEtapas(unittest.TestCase):
             self.assertIn("fracao_pct", e.diagnostico)
             self.assertTrue(e.explicar()["equacao"])
 
+    @precisa_lote
     def test_serializacao_e_alerta(self):
         p = ET.Pipeline.de_lista(RC.carregar("vidro_TGZ_R6G")["ramos"]["r6g"])
         self.assertEqual(ET.Pipeline.de_lista(p.para_lista()).para_lista(), p.para_lista())
@@ -367,6 +382,7 @@ class TestSerieDiluida(unittest.TestCase):
         self.assertEqual(DT.interpretar_serie("TGZ-00AG-Rod-10uM_1")["conc_M"], 1e-5)
 
 
+@precisa_lote
 class TestDesempenho(unittest.TestCase):
     def test_lote_em_menos_de_10_s(self):
         t = time.perf_counter()
@@ -375,6 +391,7 @@ class TestDesempenho(unittest.TestCase):
 
 
 class TestReceitas(unittest.TestCase):
+    @precisa_lote
     def test_todas_carregam_e_rodam(self):
         lote = IM.ler_lote(sorted(LOTE.glob("*.txt"))[:4])
         for n in RC.listar():

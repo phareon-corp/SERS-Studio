@@ -3,3 +3,13 @@ __pycache__/
 .venv/
 *.egg-info/
 build/
+.pytest_cache/
+
+# Dados de pesquisa: ficam em ~/Documentos/Phareon/Pesquisa-SERS/dados, nunca aqui
+# (o gancho trava-dados também recusa — padrões em .trava-dados)
+fwraman/
+fwraman*.zip
+TGZ-*.txt
+**/dados/medidas/
+# planejamento interno
+docs/pacotes/

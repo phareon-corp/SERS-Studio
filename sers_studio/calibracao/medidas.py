@@ -7,6 +7,7 @@ números do relatório são reproduzidos.
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -24,12 +25,25 @@ def molde_r6g(x, s=0.0):
     return sum(a * pr.lorentz(x, c + s, LARG_R6G) for a, c in zip(AMP_R6G / AMP_R6G.max(), POS_R6G))
 
 
+def pasta_dados() -> Path:
+    """Pasta local dos dados medidos do projeto (NÃO vão no repositório: são anexados por quem
+    tem o lote). Padrão ~/Documentos/Phareon/Pesquisa-SERS/dados; muda com SERS_STUDIO_DADOS."""
+    return Path(os.environ.get("SERS_STUDIO_DADOS") or
+                Path.home() / "Documentos" / "Phareon" / "Pesquisa-SERS" / "dados").expanduser()
+
+
 def locais_padrao():
-    """Onde o lote fwraman costuma estar nesta máquina."""
-    cands = [Path.home() / "Downloads" / "fwraman.zip",
-             Path.home() / "Documentos" / "Phareon" / "Pesquisa-SERS" / "dados" / "fwraman"]
+    """Onde o lote fwraman pode estar nesta máquina (pasta ou .zip)."""
+    cands = [pasta_dados() / "fwraman", pasta_dados() / "fwraman.zip",
+             Path.home() / "Downloads" / "fwraman.zip"]
     cands += list((Path.home() / ".claude-science").glob("orgs/*/workspaces/*/fwraman"))
     return [c for c in cands if c.exists()]
+
+
+def pasta_gabarito() -> Path | None:
+    """Números do relatório (raman_numbers.json etc.) usados como gabarito, se anexados."""
+    p = pasta_dados() / "medidas"
+    return p if (p / "raman_numbers.json").exists() else None
 
 
 @dataclass

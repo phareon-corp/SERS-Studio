@@ -204,8 +204,9 @@ class TelaAnalisador(Tela):
         self._montar_lado()
         self._montar_abas()
         self._recarregar_receita_ui()
-        loc = [Path.home() / "Downloads" / "fwraman.zip"]
-        if loc[0].exists():
+        from ..calibracao.medidas import locais_padrao
+        loc = locais_padrao()                        # lote anexado localmente, se houver
+        if loc:
             self._abrir_fonte(str(loc[0]))
 
     # ------------------------------------------------------------------ lateral

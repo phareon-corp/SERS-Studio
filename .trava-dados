@@ -1,0 +1,6 @@
+# Dados de pesquisa que NUNCA vão ao repositório (lidos pelo gancho trava-dados).
+# Espectros Raman medidos e os números do relatório ficam em ~/Documentos/Phareon/Pesquisa-SERS/dados.
+(^|/)fwraman(/|\.zip$|$)
+(^|/)TGZ-[^/]*\.(txt|csv|spe|wdf|spc)$
+(^|/)raman_(numbers|rodamina|deconvolucao_vidro|resumo_por_grupo)[^/]*$
+(^|/)dados/medidas(/|$)

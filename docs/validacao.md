@@ -1,4 +1,4 @@
-# Validação dos motores — 2026-11-28
+# Validação dos motores — 2026-12-03
 
 31 de 31 casos dentro da tolerância. Gerado por `sers-studio --validar`.
 

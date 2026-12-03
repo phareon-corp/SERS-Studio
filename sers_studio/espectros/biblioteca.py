@@ -136,9 +136,13 @@ class Matriz:
 
 
 def _tgz_medido():
-    """Seis gaussianas da deconvolução MEDIDA do TGZ (média Ag 00 sem tratamento)."""
+    """Seis gaussianas da deconvolução MEDIDA do TGZ (média Ag 00 sem tratamento).
+    Os dados medidos não vão no repositório; sem eles, usa o molde ilustrativo (bandas/vidro_TGZ)."""
     import csv
-    p = DADOS / "medidas" / "raman_deconvolucao_vidro.csv"
+    from ..calibracao.medidas import pasta_dados
+    p = pasta_dados() / "medidas" / "raman_deconvolucao_vidro.csv"
+    if not p.exists():
+        return _tgz_ilustrativo()
     linhas = [r for r in csv.DictReader(open(p)) if r["ag"] == "0" and r["ht"] == "False"]
     bandas = []
     for c in ("350", "445", "495", "665", "745", "800"):
@@ -150,6 +154,13 @@ def _tgz_medido():
     for b in bandas:
         b.rel /= mx
     return bandas
+
+
+def _tgz_ilustrativo():
+    """Centros e largura inicial do molde de bandas do TGZ, alturas iguais (sem dados medidos)."""
+    import yaml
+    d = yaml.safe_load((DADOS / "bandas" / "vidro_TGZ.yaml").read_text())
+    return [Banda(float(b["centro"]), 1.0, float(b["w0"])) for b in d["bandas"]]
 
 
 MATRIZES = {

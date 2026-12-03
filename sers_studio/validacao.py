@@ -112,8 +112,8 @@ def rodar(rapido=False, gravar=True, progresso=None):
     except FileNotFoundError:
         pass
     # ---- Analisador (receita vidro_TGZ_R6G contra raman_numbers.json)
-    lote = next((c for c in (RAIZ / "tests" / "dados" / "fwraman", Path.home() / "Downloads" / "fwraman.zip")
-                 if c.exists()), None)
+    from .calibracao.medidas import locais_padrao
+    lote = next(iter(locais_padrao()), None)          # o lote é anexado localmente; não vem no repositório
     if lote is not None:
         from .analise import analisador as AN, importacao as IM, receitas as RC
         res = AN.Analise(RC.carregar("vidro_TGZ_R6G"), IM.ler_lote(lote)).rodar()
