@@ -2,7 +2,7 @@
 
 - **Data:** 2026-11-28
 - **Status:** aceito
-- **Pacote:** 1 (docs/pacotes/PACOTE-01_Analisador-Raman_prompt-claude-code.md)
+- **Etapa:** pacote de trabalho 1 (especificação interna, não publicada)
 
 ## Contexto
 A análise de espectros estava amarrada a um caso (lote fwraman, R6G, janela 1120–1720 cm⁻¹,
@@ -11,8 +11,8 @@ onde vinham. O pacote 1 pede (a) uma fundação reutilizável de clareza — fic
 selo de procedência, painel "como foi calculado", arquivo de projeto — e (b) um Analisador
 Raman genérico, reproduzível e testável, que reproduza o relatório `Analise_Raman_TGZ`.
 
-O script que gerou o relatório (`raman_analysis.py`, no workspace do Claude Science) foi
-encontrado e lido. Ele revela que o relatório **não usa um pré-processamento só**, e sim
+O script original que gerou o relatório (`raman_analysis.py`, não distribuído) foi
+lido. Ele revela que o relatório **não usa um pré-processamento só**, e sim
 quatro cadeias:
 
 | uso | cadeia |

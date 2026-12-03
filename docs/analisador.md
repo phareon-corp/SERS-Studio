@@ -244,7 +244,7 @@ Uma linha por espectro de vidro deconvoluído (receita: `exportar_vidro: vidro_d
 | `espectro` | nome do arquivo |
 | campos do molde | `vidro, ag, tratamento, rodamina, conc_M, replica` |
 | `r2` | R² da deconvolução |
-| `area_rel_<banda>` | área da banda / soma das áreas (soma = 1) — **é isto que calibra o modelo de vidro por composição no Pacote 2** |
+| `area_rel_<banda>` | área da banda / soma das áreas (soma = 1) — **é isto que calibra o modelo de vidro por composição (etapa futura)** |
 | `centro_<banda>`, `fwhm_<banda>` | posição e largura ajustadas (cm⁻¹) |
 
 Bandas do molde `vidro_TGZ`: 350, 445, 495, 665, 745, 800. Leia as áreas relativas, não as

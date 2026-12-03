@@ -36,7 +36,6 @@ def locais_padrao():
     """Onde o lote fwraman pode estar nesta máquina (pasta ou .zip)."""
     cands = [pasta_dados() / "fwraman", pasta_dados() / "fwraman.zip",
              Path.home() / "Downloads" / "fwraman.zip"]
-    cands += list((Path.home() / ".claude-science").glob("orgs/*/workspaces/*/fwraman"))
     return [c for c in cands if c.exists()]
 
 

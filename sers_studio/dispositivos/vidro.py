@@ -1,4 +1,4 @@
-"""Rotas A, B e C do plano de mestrado: vidro com metal nucleado (encapsulado), exposto por
+"""Rotas de fabricação A, B e C: vidro com metal nucleado (encapsulado), exposto por
 ataque químico, e coloide ancorado na superfície. Inclui a evolução temporal (manchamento da
 prata, contaminação do ouro) para a série de 1, 7, 30 e 90 dias.
 
